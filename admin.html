@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Merchant Admin — Pristine Oud Export</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F2EA; --surface: #EFE9DD; --card: #FAF8F4;
+  --espresso: #1A1613; --ink: #181512; --muted: #786F65;
+  --bronze: #8B6B3D; --line: rgba(24,21,18,0.14); --danger: #9B2C2C;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.55; }
+button { font-family: inherit; cursor: pointer; }
+.topbar {
+  background: var(--espresso); color: var(--bg);
+  padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.topbar-title { font-family: var(--serif); font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; }
+.mode-pill { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 12px; border: 1px solid rgba(246,242,234,0.3); color: #E2C695; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 32px 24px 64px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.tab { background: none; border: none; padding: 0 0 12px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.active { color: var(--ink); border-bottom-color: var(--bronze); font-weight: 600; }
+.panel { display: none; }
+.panel.active { display: block; }
+.grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); padding: 26px; }
+.card-h { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.full { grid-column: 1 / -1; }
+label { display: block; font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13.5px;
+}
+textarea { min-height: 76px; resize: vertical; }
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.btn { padding: 11px 20px; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid var(--espresso); background: var(--espresso); color: var(--bg); }
+.btn:hover { background: var(--bronze); border-color: var(--bronze); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 7px 12px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.btn-ghost:hover { border-color: var(--ink); }
+.btn-del { color: var(--danger); border-color: rgba(155,44,44,0.35); }
+.var-line { display: grid; grid-template-columns: 1fr 120px 34px; gap: 8px; margin-bottom: 8px; }
+.prod-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.prod-row img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); }
+.img-preview { width: 100%; max-height: 180px; object-fit: contain; background: var(--surface); border: 1px solid var(--line); margin-top: 8px; display: none; }
+.login-box { max-width: 420px; margin: 72px auto; background: var(--card); border: 1px solid var(--line); padding: 36px; }
+.order-card { border: 1px solid var(--line); background: var(--bg); padding: 18px; margin-bottom: 14px; }
+@media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } .fgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <span class="topbar-title">Pristine Oud · Admin</span>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;">
+    <span class="mode-pill" id="modePill">Checking Mode...</span>
+    <a href="./index.html" class="btn-ghost" style="color:var(--bg);border-color:rgba(246,242,234,0.35);">View Storefront</a>
+    <button type="button" class="btn-ghost" id="logoutBtn" style="color:var(--bg);border-color:rgba(246,242,234,0.35);display:none;">Sign Out</button>
+  </div>
+</div>
+
+<div id="authGate" class="login-box" style="display:none;">
+  <h2 class="card-h">Admin Sign In</h2>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:18px;">Sign in with your authorized Firebase Admin email to edit live products, USD rates, and orders.</p>
+  <div style="display:grid;gap:14px;">
+    <div><label>Admin Email</label><input type="email" id="lEmail" placeholder="sales@pristineoud.com"></div>
+    <div><label>Password</label><input type="password" id="lPass" placeholder="••••••••"></div>
+    <button type="button" class="btn" id="loginBtn">Sign In</button>
+    <div id="authErr" style="color:var(--danger);font-size:12.5px;"></div>
+  </div>
+</div>
+
+<div class="wrap" id="adminApp" style="display:none;">
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="products">Products &amp; Rates</button>
+    <button type="button" class="tab" data-tab="orders">Export Orders</button>
+    <button type="button" class="tab" data-tab="settings">Store &amp; Payment Settings</button>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div class="panel active" id="tab-products">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-h" id="formHeading">Add / Edit Product</h2>
+        <form id="prodForm" class="fgrid">
+          <input type="hidden" id="pId">
+          <div><label>Product Name (English)</label><input type="text" id="pNameEn" required placeholder="Pure Oud Al Hind"></div>
+          <div><label>Product Name (Arabic)</label><input type="text" id="pNameAr" dir="rtl" placeholder="دهن العود الهندي"></div>
+          <div>
+            <label>Category</label>
+            <select id="pCat">
+              <option value="natural">Natural Attars &amp; Oud</option>
+              <option value="spiritual">Spiritual Oils</option>
+              <option value="oudwood">Assam Agarwood &amp; Bakhoor</option>
+            </select>
+          </div>
+          <div><label>Eyebrow Tag (EN)</label><input type="text" id="pEyeEn" placeholder="PURE ASSAM OUD"></div>
+          <div class="full"><label>Origin / Distillation Line</label><input type="text" id="pOrigin" placeholder="Kannauj · Copper Deg-Bhapka"></div>
+          <div><label>Scent Notes (EN)</label><input type="text" id="pNotesEn" placeholder="Agarwood · Amber · Smoke"></div>
+          <div><label>Scent Notes (AR)</label><input type="text" id="pNotesAr" dir="rtl" placeholder="عود · عنبر · دخان"></div>
+          <div class="full"><label>Description (English)</label><textarea id="pDescEn" placeholder="Full botanical & export description..."></textarea></div>
+          <div class="full"><label>Description (Arabic)</label><textarea id="pDescAr" dir="rtl" placeholder="وصف المنتج بالعربية..."></textarea></div>
+
+          <div class="full">
+            <label>Product Photo (Auto-compressed to ~50KB WebP for Free Firebase)</label>
+            <input type="file" id="pImgFile" accept="image/*">
+            <input type="text" id="pImgUrl" placeholder="Or paste image path / URL (e.g. ./assets/oud-pure.webp)" style="margin-top:8px;">
+            <img id="pImgPrev" class="img-preview" alt="Preview">
+          </div>
+
+          <div class="full toggle-row">
+            <div>
+              <strong style="font-size:13px;">Variables / Pack Sizes (ON / OFF)</strong>
+              <div style="font-size:12px;color:var(--muted);">Turn ON for multiple sizes (100g, 250g, 500g, 1kg). Turn OFF for one flat USD rate.</div>
+            </div>
+            <input type="checkbox" id="pHasVars" checked style="width:20px;height:20px;accent-color:var(--bronze);">
+          </div>
+
+          <div class="full" id="flatPriceWrap" style="display:none;">
+            <label>Single Flat Price (USD $)</label>
+            <input type="number" id="pBasePrice" min="1" step="1" placeholder="250">
+          </div>
+
+          <div class="full" id="varsWrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <label style="margin:0;">Pack Size Variants &amp; USD Rates</label>
+              <button type="button" class="btn-ghost" id="addVarRowBtn">+ Add Size Row</button>
+            </div>
+            <div id="varRows"></div>
+          </div>
+
+          <div class="full toggle-row">
+            <span style="font-size:13px;">Visible on Storefront (Active)</span>
+            <input type="checkbox" id="pActive" checked style="width:20px;height:20px;accent-color:var(--bronze);">
+          </div>
+
+          <div class="full" style="display:flex;gap:10px;margin-top:6px;">
+            <button type="submit" class="btn">Save Product</button>
+            <button type="button" class="btn-ghost" id="resetFormBtn">Clear / New</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);">
+          <h2 class="serif" style="font-size:26px;font-weight:500;">Live Catalog (<span id="prodCount">0</span>)</h2>
+          <button type="button" class="btn-ghost" id="seedBtn">Reset to 9 Defaults</button>
+        </div>
+        <div id="prodList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div class="panel" id="tab-orders">
+    <div class="card">
+      <h2 class="card-h">B2B Export Orders &amp; Tracking</h2>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="panel" id="tab-settings">
+    <div class="card" style="max-width:680px;">
+      <h2 class="card-h">Store &amp; Payment Settings</h2>
+      <form id="settingsForm" style="display:grid;gap:16px;">
+        <div><label>Minimum Order Value (USD $)</label><input type="number" id="sMov" value="1200"></div>
+        <div><label>WhatsApp Export Number (with country code, no +)</label><input type="text" id="sWa" value="917985494998"></div>
+        <div><label>Contact Email</label><input type="email" id="sEmail" value="sales@pristineoud.com"></div>
+        <div><label>SWIFT Wire Note</label><textarea id="sSwift"></textarea></div>
+        <div><label>USDT (TRC20) Note</label><textarea id="sUsdt"></textarea></div>
+        <div><label>Western Union Note</label><textarea id="sWu"></textarea></div>
+        <div><button type="submit" class="btn">Save Settings</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="./firebase-config.js"></script>
+<script type="module">
+let PRODUCTS = JSON.parse(localStorage.getItem("pristineoud_products_v2") || "null") || JSON.parse(JSON.stringify(window.PRISTINE_DEFAULT_PRODUCTS));
+let ORDERS = JSON.parse(localStorage.getItem("pristineoud_orders_v2") || "[]");
+let SETTINGS = Object.assign({}, window.PRISTINE_DEFAULT_SETTINGS, JSON.parse(localStorage.getItem("pristineoud_settings_v2") || "{}"));
+
+const cfg = window.PRISTINE_FIREBASE_CONFIG || {};
+const isLive = cfg.apiKey && !cfg.apiKey.startsWith("PASTE_");
+let db = null, auth = null, fbMod = null;
+
+async function boot() {
+  if (!isLive) {
+    document.getElementById("modePill").textContent = "Local Demo Mode (No Firebase Keys Yet)";
+    document.getElementById("adminApp").style.display = "block";
+    renderAll();
+    return;
+  }
+  document.getElementById("modePill").textContent = "Firebase Spark Live";
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  fbMod = fs;
+  const app = initializeApp(cfg);
+  auth = getAuth(app);
+  db = fs.getFirestore(app);
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user && user.email === window.PRISTINE_ADMIN_EMAIL) {
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-block";
+      await loadFromFirestore();
+      renderAll();
+    } else {
+      document.getElementById("authGate").style.display = "block";
+      document.getElementById("adminApp").style.display = "none";
+    }
+  });
+
+  document.getElementById("loginBtn").onclick = async () => {
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById("lEmail").value.trim(), document.getElementById("lPass").value);
+    } catch (err) {
+      document.getElementById("authErr").textContent = err.message;
+    }
+  };
+  document.getElementById("logoutBtn").onclick = () => signOut(auth);
+}
+
+async function loadFromFirestore() {
+  const ps = await fbMod.getDocs(fbMod.collection(db, "products"));
+  if (!ps.empty) PRODUCTS = ps.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  const os = await fbMod.getDocs(fbMod.collection(db, "orders"));
+  ORDERS = os.docs.map(d => Object.assign({ docId: d.id }, d.data()));
+  const ss = await fbMod.getDoc(fbMod.doc(db, "settings", "store"));
+  if (ss.exists()) SETTINGS = Object.assign({}, SETTINGS, ss.data());
+}
+
+function addVarRow(label = "", price = "") {
+  const div = document.createElement("div");
+  div.className = "var-line";
+  div.innerHTML = '<input type="text" class="v-lbl" placeholder="e.g. 500g" value="' + label + '">' +
+    '<input type="number" class="v-prc" placeholder="USD" value="' + price + '">' +
+    '<button type="button" class="btn-ghost btn-del" onclick="this.parentElement.remove()">×</button>';
+  document.getElementById("varRows").appendChild(div);
+}
+
+function toggleVarUI() {
+  const on = document.getElementById("pHasVars").checked;
+  document.getElementById("varsWrap").style.display = on ? "block" : "none";
+  document.getElementById("flatPriceWrap").style.display = on ? "none" : "block";
+}
+document.getElementById("pHasVars").addEventListener("change", toggleVarUI);
+document.getElementById("addVarRowBtn").addEventListener("click", () => addVarRow());
+
+// Client-side Auto-Compressing Image Upload (~50KB WebP data URL — zero paid Firebase Storage needed!)
+document.getElementById("pImgFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 760;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        const s = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * s); h = Math.round(h * s);
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      const dataUrl = c.toDataURL("image/webp", 0.78);
+      document.getElementById("pImgUrl").value = dataUrl;
+      const prev = document.getElementById("pImgPrev");
+      prev.src = dataUrl;
+      prev.style.display = "block";
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function resetForm() {
+  document.getElementById("prodForm").reset();
+  document.getElementById("pId").value = "";
+  document.getElementById("formHeading").textContent = "Add New Product";
+  document.getElementById("pImgPrev").style.display = "none";
+  document.getElementById("varRows").innerHTML = "";
+  addVarRow("100g", "250");
+  addVarRow("500g", "1100");
+  document.getElementById("pHasVars").checked = true;
+  document.getElementById("pActive").checked = true;
+  toggleVarUI();
+}
+document.getElementById("resetFormBtn").addEventListener("click", resetForm);
+
+window.editProduct = (id) => {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("formHeading").textContent = "Editing: " + p.nameEn;
+  document.getElementById("pId").value = p.id;
+  document.getElementById("pNameEn").value = p.nameEn || "";
+  document.getElementById("pNameAr").value = p.nameAr || "";
+  document.getElementById("pCat").value = p.category || "natural";
+  document.getElementById("pEyeEn").value = p.eyebrowEn || "";
+  document.getElementById("pOrigin").value = p.origin || "";
+  document.getElementById("pNotesEn").value = p.notesEn || "";
+  document.getElementById("pNotesAr").value = p.notesAr || "";
+  document.getElementById("pDescEn").value = p.descEn || "";
+  document.getElementById("pDescAr").value = p.descAr || "";
+  document.getElementById("pImgUrl").value = p.image || "";
+  const prev = document.getElementById("pImgPrev");
+  if (p.image) { prev.src = p.image; prev.style.display = "block"; }
+  document.getElementById("pHasVars").checked = p.hasVariants !== false;
+  document.getElementById("pBasePrice").value = p.basePriceUsd || "";
+  document.getElementById("pActive").checked = p.active !== false;
+  document.getElementById("varRows").innerHTML = "";
+  (p.variants || []).forEach(v => addVarRow(v.label, v.priceUsd));
+  toggleVarUI();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.deleteProduct = async (id) => {
+  if (!confirm("Delete this product?")) return;
+  PRODUCTS = PRODUCTS.filter(x => x.id !== id);
+  localStorage.setItem("pristineoud_products_v2", JSON.stringify(PRODUCTS));
+  if (db) await fbMod.deleteDoc(fbMod.doc(db, "products", id));
+  renderProducts();
+};
+
+document.getElementById("prodForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("pId").value || ("prod-" + Date.now().toString().slice(-6));
+  const hasVars = document.getElementById("pHasVars").checked;
+  const variants = hasVars
+    ? Array.from(document.querySelectorAll("#varRows .var-line")).map(r => ({
+        label: r.querySelector(".v-lbl").value.trim(),
+        priceUsd: Number(r.querySelector(".v-prc").value || 0)
+      })).filter(v => v.label && v.priceUsd > 0)
+    : [];
+  const obj = {
+    id,
+    code: String(PRODUCTS.length + 1).padStart(2, "0"),
+    nameEn: document.getElementById("pNameEn").value.trim(),
+    nameAr: document.getElementById("pNameAr").value.trim(),
+    category: document.getElementById("pCat").value,
+    eyebrowEn: document.getElementById("pEyeEn").value.trim() || "KANNAUJ ARCHIVE",
+    eyebrowAr: "أرشيف قنوج",
+    origin: document.getElementById("pOrigin").value.trim(),
+    notesEn: document.getElementById("pNotesEn").value.trim(),
+    notesAr: document.getElementById("pNotesAr").value.trim(),
+    descEn: document.getElementById("pDescEn").value.trim(),
+    descAr: document.getElementById("pDescAr").value.trim(),
+    image: document.getElementById("pImgUrl").value.trim() || "./assets/oud-pure.webp",
+    hasVariants: hasVars,
+    basePriceUsd: hasVars ? (variants[0] ? variants[0].priceUsd : 0) : Number(document.getElementById("pBasePrice").value || 0),
+    variants,
+    active: document.getElementById("pActive").checked
+  };
+  const idx = PRODUCTS.findIndex(x => x.id === id);
+  if (idx >= 0) { obj.code = PRODUCTS[idx].code; PRODUCTS[idx] = obj; }
+  else PRODUCTS.push(obj);
+
+  localStorage.setItem("pristineoud_products_v2", JSON.stringify(PRODUCTS));
+  if (db) await fbMod.setDoc(fbMod.doc(db, "products", id), obj);
+  renderProducts();
+  resetForm();
+  alert("Saved successfully.");
+});
+
+document.getElementById("seedBtn").addEventListener("click", async () => {
+  if (!confirm("Reset catalog to the 9 curated default Natural & Spiritual products?")) return;
+  PRODUCTS = JSON.parse(JSON.stringify(window.PRISTINE_DEFAULT_PRODUCTS));
+  localStorage.setItem("pristineoud_products_v2", JSON.stringify(PRODUCTS));
+  if (db) {
+    for (const p of PRODUCTS) await fbMod.setDoc(fbMod.doc(db, "products", p.id), p);
+  }
+  renderProducts();
+});
+
+function renderProducts() {
+  document.getElementById("prodCount").textContent = PRODUCTS.length;
+  document.getElementById("prodList").innerHTML = PRODUCTS.map(p => {
+    const pr = p.hasVariants && p.variants && p.variants.length
+      ? "$" + p.variants[0].priceUsd + " – $" + p.variants[p.variants.length - 1].priceUsd + " (" + p.variants.length + " sizes)"
+      : "$" + p.basePriceUsd + " (Flat)";
+    return (
+      '<div class="prod-row">' +
+        '<img src="' + (p.image || "./assets/oud-pure.webp") + '" alt="">' +
+        '<div>' +
+          '<div class="serif" style="font-size:20px;line-height:1.1;">' + p.nameEn + (p.active === false ? ' <span style="font-size:11px;color:var(--danger);">(Hidden)</span>' : '') + '</div>' +
+          '<div style="font-size:12px;color:var(--muted);">' + p.category.toUpperCase() + ' · ' + pr + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn-ghost" onclick="editProduct(\'' + p.id + '\')">Edit</button>' +
+          '<button type="button" class="btn-ghost btn-del" onclick="deleteProduct(\'' + p.id + '\')">Del</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+function renderOrders() {
+  const el = document.getElementById("ordersList");
+  if (!ORDERS.length) { el.innerHTML = '<p style="color:var(--muted);">No export orders recorded yet.</p>'; return; }
+  el.innerHTML = ORDERS.map((o, i) =>
+    '<div class="order-card">' +
+      '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+        '<strong>' + o.id + ' · ' + o.buyerName + ' (' + o.country + ')</strong>' +
+        '<span class="serif" style="font-size:22px;">$' + o.totalUsd + ' USD</span>' +
+      '</div>' +
+      '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">' + o.phone + ' · ' + o.paymentMethod + ' · ' + (o.items || []).map(x => x.name + ' (' + x.variant + ') ×' + x.qty).join(', ') + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+        '<select onchange="updateOrder(' + i + ', this.value, null)" style="width:auto;">' +
+          ['Pending Proforma','Paid / Processing','Dispatched DHL/FedEx','Delivered'].map(st => '<option' + (o.status === st ? ' selected' : '') + '>' + st + '</option>').join('') +
+        '</select>' +
+        '<input type="text" placeholder="DHL / FedEx Tracking #" value="' + (o.tracking || '') + '" onchange="updateOrder(' + i + ', null, this.value)" style="max-width:260px;">' +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+window.updateOrder = async (idx, status, tracking) => {
+  if (status !== null) ORDERS[idx].status = status;
+  if (tracking !== null) ORDERS[idx].tracking = tracking;
+  localStorage.setItem("pristineoud_orders_v2", JSON.stringify(ORDERS));
+  if (db && ORDERS[idx].docId) await fbMod.setDoc(fbMod.doc(db, "orders", ORDERS[idx].docId), ORDERS[idx]);
+};
+
+function renderSettings() {
+  document.getElementById("sMov").value = SETTINGS.movUsd || 1200;
+  document.getElementById("sWa").value = SETTINGS.whatsappNumber || "917985494998";
+  document.getElementById("sEmail").value = SETTINGS.contactEmail || "sales@pristineoud.com";
+  document.getElementById("sSwift").value = SETTINGS.swiftInfo || "";
+  document.getElementById("sUsdt").value = SETTINGS.usdtInfo || "";
+  document.getElementById("sWu").value = SETTINGS.wuInfo || "";
+}
+document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  SETTINGS = {
+    movUsd: Number(document.getElementById("sMov").value || 1200),
+    whatsappNumber: document.getElementById("sWa").value.trim(),
+    contactEmail: document.getElementById("sEmail").value.trim(),
+    swiftInfo: document.getElementById("sSwift").value.trim(),
+    usdtInfo: document.getElementById("sUsdt").value.trim(),
+    wuInfo: document.getElementById("sWu").value.trim()
+  };
+  localStorage.setItem("pristineoud_settings_v2", JSON.stringify(SETTINGS));
+  if (db) await fbMod.setDoc(fbMod.doc(db, "settings", "store"), SETTINGS);
+  alert("Store settings saved.");
+});
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("tab-" + t.dataset.tab).classList.add("active");
+  });
+});
+
+function renderAll() { resetForm(); renderProducts(); renderOrders(); renderSettings(); }
+boot();
+</script>
+</body>
+</html>
